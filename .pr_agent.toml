@@ -1,0 +1,32 @@
+[pr_reviewer]
+num_max_findings = 6
+require_tests_review = true
+require_security_review = true
+extra_instructions = """\
+You are reviewing f2dq, the open-source data quality dbt package of fast2.dev.
+It runs inside users' dbt projects on dbt-core 1.12.x: macros (macros/), models (models/),
+and a Postgres integration-test project (integration_tests/) driven by pytest.
+
+Prioritise, and report only what the diff supports:
+
+1. Correctness across warehouses: SQL that only works on one adapter must go through
+   adapter.dispatch with default__ and adapter-specific implementations (postgres, bigquery,
+   snowflake, redshift). Flag dialect-specific functions in default__ macros.
+2. Upgrade safety: changes to incremental models, column names or types, schemas or
+   f2dq: vars that break an existing installation's stored history.
+3. Performance: full scans of monitored tables, queries per column without batching,
+   anything that grows with history instead of the time window.
+4. SQL safety: unquoted identifiers built from config or meta, string-built SQL from user input.
+5. Tests: behaviour changes need integration tests; YAML tests use data_tests: with arguments:.
+
+Do not comment on formatting or style. Be specific: name the file, the line and the risk.
+"""
+
+[pr_description]
+generate_ai_title = false
+add_original_user_description = true
+publish_labels = false
+
+[pr_code_suggestions]
+focus_only_on_problems = true
+suggestions_score_threshold = 6
