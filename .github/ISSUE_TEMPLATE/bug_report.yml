@@ -1,0 +1,45 @@
+name: Bug report
+description: Something in f2dq does not work as expected
+title: "[BUG] "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: warehouse
+    attributes:
+      label: Warehouse
+      options:
+        - PostgreSQL
+        - Google BigQuery
+        - Snowflake
+        - Amazon Redshift
+        - DuckDB / MotherDuck
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `dbt --version` and the f2dq version or tag.
+      placeholder: "dbt-core 1.12.7, dbt-bigquery 1.11.0, f2dq v1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The command you ran and the relevant model config (`+meta`, vars).
+      render: shell
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: The failing part of `logs/dbt.log` or the console output. Remove credentials.
+      render: text

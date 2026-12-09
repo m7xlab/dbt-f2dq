@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: f2dq documentation
+    url: https://fast2.dev/docs/modules/data-quality
+    about: Concepts, configuration and the Data Quality dashboard.

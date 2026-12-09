@@ -2,10 +2,12 @@ version: 2
 
 models:
   - name: deduplicated
-    tests:
+    data_tests:
       - dbt_utils.equality:
-          compare_model: ref('expected_deduplicated')
+          arguments:
+            compare_model: ref('expected_deduplicated')
   - name: duplicates
-    tests:
+    data_tests:
       - dbt_utils.equality:
-          compare_model: ref('expected_duplicates')
+          arguments:
+            compare_model: ref('expected_duplicates')

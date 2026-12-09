@@ -13,10 +13,59 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  DBT_POSTGRES: "dbt-postgres~=1.11.0"
+
 jobs:
-  test-postgres:
-    name: Integration tests (Postgres)
+  lint:
+    name: Lint (yamllint)
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install "yamllint==1.38.0"
+      - run: yamllint -s .
+
+  parse:
+    name: dbt parse (dbt-core ${{ matrix.dbt }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dbt: ["==1.12.7", "~=1.12.0"]
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install dbt
+        run: pip install "dbt-core${{ matrix.dbt }}" "$DBT_POSTGRES"
+      - name: Parse package
+        run: |
+          dbt deps
+          dbt parse --warn-error --no-partial-parse
+      - name: Parse integration tests
+        working-directory: integration_tests
+        run: |
+          dbt deps
+          dbt parse --warn-error --no-partial-parse
+
+  test-postgres:
+    name: Integration tests (Postgres, dbt-core ${{ matrix.dbt }})
+    needs: [lint, parse]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dbt: ["==1.12.7", "~=1.12.0"]
     services:
       postgres:
         image: postgres:17
@@ -39,7 +88,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install dbt
-        run: pip install "dbt-core~=1.12.0" "dbt-postgres~=1.11.0" pytest pyyaml
+        run: pip install "dbt-core${{ matrix.dbt }}" "$DBT_POSTGRES" -r integration_tests/requirements.txt
       - name: Install packages
         working-directory: integration_tests
         run: dbt deps

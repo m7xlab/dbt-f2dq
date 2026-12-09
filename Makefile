@@ -1,29 +1,26 @@
+PG_CONTAINER = f2dq-test-postgres
+export DBT_PROFILES_DIR = $(CURDIR)
 
-# Maybe change this if you are not running on a Mac
-CONTAINER_ARCH = linux/amd64
-
-.PHONY: help run-all-ci test-postgres
+.PHONY: help lint parse test ci
 
 help:
-	$(info ${HELP_MESSAGE})
-	@exit 0
+	@echo "make lint    YAML lint"
+	@echo "make parse   dbt parse of the package and integration tests (warnings as errors)"
+	@echo "make test    integration tests on a throwaway Postgres container"
+	@echo "make ci      all of the above"
 
+lint:
+	yamllint -s .
 
-# Run GitHub Actions CI jobs locally
-run-all-ci: test-postgres
-	@echo "All CI steps completed."
+parse:
+	dbt deps
+	dbt parse --warn-error --no-partial-parse
+	cd integration_tests && dbt deps && dbt parse --warn-error --no-partial-parse
 
-test-postgres:
-	@echo "Running test-postgres job..."
-	act -j test-postgres --container-architecture $(CONTAINER_ARCH)
+test:
+	docker run -d --rm --name $(PG_CONTAINER) -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:17
+	until docker exec $(PG_CONTAINER) pg_isready -U postgres >/dev/null 2>&1; do sleep 1; done
+	cd integration_tests && dbt deps && cd python_tests && pytest --db postgres --source_schema dq; \
+	status=$$?; docker rm -f $(PG_CONTAINER) >/dev/null; exit $$status
 
-
-define HELP_MESSAGE
-Usage: $ make [TARGETS]
-
-TARGETS
-  help                   Shows this help message
-  run-all-ci             Runs all CI steps
-  test-postgres          Runs test-postgres job
-
-endef
+ci: lint parse test

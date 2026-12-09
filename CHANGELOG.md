@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+- Brand: f2dq logo, icon and social preview in the fast2.dev style (`assets/`).
+- Requires dbt-core 1.12.x (`require-dbt-version: >=1.12.0, <2.0.0`).
+- `dbt_utils` dependency is now a range (`>=1.4.1, <2.0.0`) instead of an exact pin, so it no longer clashes with the version a project pins itself.
+- CI: yamllint, `dbt parse --warn-error` of the package and integration tests, and the Postgres suite on dbt-core 1.12.7 and the latest 1.12 patch.
+- Integration tests use dbt 1.12 test syntax (`data_tests:` with `arguments:`).
+- Docs: new README with a "Works with" warehouse table, CONTRIBUTING.md, bug report form.
+
 ## [v1.0.0] - 2026-11-30 — first beta release
 
 - f2dq: data quality for dbt projects in fast2.dev (metrics, anomaly detection,
