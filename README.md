@@ -55,7 +55,7 @@ Using f2dq on Snowflake or Redshift? Tell us how it went in an [issue](https://g
 
 ```yaml
 packages:
-  - tarball: https://github.com/m7xlab/dbt-f2dq/archive/refs/tags/v1.0.0.tar.gz
+  - tarball: https://github.com/m7xlab/dbt-f2dq/archive/refs/tags/v1.1.0.tar.gz
     name: f2dq
 ```
 
