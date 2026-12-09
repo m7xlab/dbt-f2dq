@@ -1,47 +1,57 @@
 <p align="center">
-  <img src="static/lineage_graph.png" alt="f2dq lineage" width="640"/>
+  <img src="assets/f2dq-logo.svg" alt="f2dq" width="360"/>
 </p>
 
-<h1 align="center">f2dq — fast2.dev Data Quality for dbt</h1>
+<p align="center"><b>Data quality for dbt</b> — metrics, anomaly detection, schema changes and test history, as plain tables in your own warehouse.</p>
 
 <p align="center">
   <a href="https://github.com/m7xlab/dbt-f2dq/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/m7xlab/dbt-f2dq/actions/workflows/ci.yml/badge.svg"/></a>
-  <img alt="version" src="https://img.shields.io/badge/version-1.0.0-2563eb"/>
-  <img alt="dbt" src="https://img.shields.io/badge/dbt--core-%3E%3D1.0%2C%3C2.0-ff694b?logo=dbt&logoColor=white"/>
-  <img alt="dbt_utils" src="https://img.shields.io/badge/dbt__utils-1.4.1-ff694b"/>
-  <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-16a34a"/>
-  <img alt="platform" src="https://img.shields.io/badge/part%20of-fast2.dev-7c3aed"/>
+  <a href="https://github.com/m7xlab/dbt-f2dq/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/m7xlab/dbt-f2dq?color=E23A28&label=release"/></a>
+  <img alt="dbt-core" src="https://img.shields.io/badge/dbt--core-1.12.x-F15D2F"/>
+  <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-7E7E7D"/></a>
+  <a href="https://fast2.dev"><img alt="part of fast2.dev" src="https://img.shields.io/badge/part%20of-fast2.dev-F68E55"/></a>
 </p>
 
-**f2dq** is the data quality engine of the **fast2.dev Data Development Platform**. It is a dbt package that lives inside your dbt project and, on every run, measures your tables, detects anomalies and schema changes, and stores test history — all as plain tables in your own warehouse. The fast2.dev console reads these results and shows them as a data quality dashboard next to your models, lineage and catalog.
+---
 
-## ✨ What it does
+**f2dq** is a dbt package. Add it to your dbt project, mark the models you care about, and every run measures them: row counts, freshness, nulls and value ranges per table and column. It scores each metric against its own history, flags anomalies and schema changes, and keeps the result of every dbt test. Nothing leaves your warehouse — the results are ordinary tables next to your models.
 
-| | Feature | What you get |
-|---|---|---|
-| 📈 | **Metrics** | Row count, freshness, nulls, distinct values, min/max/avg and more, per table and per column, over time |
-| 🚨 | **Anomaly detection** | z-score based alerts when a metric moves outside its normal range |
-| 🧬 | **Schema changes** | Columns added, removed or changed type, tracked per run |
-| 🧪 | **Test history** | Every dbt test result saved, so you see flaky and failing tests over time |
-| 🔍 | **Table samples** | Small samples of monitored tables for quick inspection |
-| 🧹 | **Macros** | Cleaning, deduplication, normalization and regex validation helpers you can use in your own models |
+f2dq is the data quality engine of the [fast2.dev Data Development Platform](https://fast2.dev), where the console turns these tables into a Data Quality dashboard. It works just as well on its own in any dbt project.
 
-## 🧩 How it fits in fast2.dev
+<p align="center">
+  <img src="assets/f2dq-pipeline.svg" alt="f2dq pipeline: discover, measure, analyse, alert" width="100%"/>
+</p>
 
-```
-dbt project ──► Airflow DAG ──► models ──► f2dq_quality_checks ──► warehouse (f2dq schemas)
-                                                                          │
-                                         fast2.dev console ◄──────────────┘
-                                         (Data Quality dashboard, alerts)
-```
+## Features
 
-- Enable it per project with `DATA_QUALITY: 'True'` in `dbt_airflow_variables.yml`.
-- The platform adds the `f2dq_quality_checks` task to the DAG; it runs after your models.
-- CI and BI sync strip f2dq automatically — quality runs only in orchestration.
+| | |
+|---|---|
+| **Metrics** | Row count, freshness, min / max / avg / stddev, nulls, missing values, text lengths, boolean counts — per table and per column, over time |
+| **Anomaly detection** | Modified z-score over a configurable look-back window; anomalies become alerts |
+| **Schema changes** | Columns added, removed or changed type, recorded per run |
+| **Test history** | Every dbt test result saved, so flaky and failing tests show up over time |
+| **Table samples** | Small samples of monitored tables for quick inspection |
+| **Metric tests** | `f2dq.assert_*` and `f2dq.metric_*` generic tests on any collected metric |
+| **Macros** | Cleaning, deduplication, normalization and regex validation helpers for your own models |
+| **Retention** | Old history pruned automatically after each run |
 
-## 🚀 Quick start
+## Works with
 
-**1. Add the package** to `packages.yml` (tarball form — required by the Airflow DAG build):
+| Warehouse | Status |
+|---|---|
+| **PostgreSQL** | ✅ Supported — full integration suite in CI on every pull request |
+| **Google BigQuery** | ✅ Supported — runs in production on the fast2.dev platform |
+| **Snowflake** | 🟡 Adapter macros included — not yet covered by CI |
+| **Amazon Redshift** | 🟡 Adapter macros included — not yet covered by CI |
+| **DuckDB / MotherDuck** | 🔜 Planned for the next release |
+
+Requires **dbt-core 1.12.x** and `dbt-labs/dbt_utils` 1.4.1 or newer (pulled in automatically).
+
+Using f2dq on Snowflake or Redshift? Tell us how it went in an [issue](https://github.com/m7xlab/dbt-f2dq/issues) — reports from real warehouses are how these move to ✅.
+
+## Quick start
+
+**1. Install** — add the package to `packages.yml` and run `dbt deps`:
 
 ```yaml
 packages:
@@ -49,13 +59,7 @@ packages:
     name: f2dq
 ```
 
-> **TODO:** switch to the GitHub release URL once dbt-f2dq is published on GitHub.
-
-```bash
-dbt deps
-```
-
-**2. Configure** in `dbt_project.yml`:
+**2. Choose what to monitor** in `dbt_project.yml`:
 
 ```yaml
 models:
@@ -63,32 +67,28 @@ models:
     staging:
       +meta:
         f2dq_monitored: true
-        f2dq_time_filter: created_at
-  f2dq:
-    +schema: data_quality_my_project
-    internal:
-      +schema: data_quality_my_project
+        f2dq_time_filter: created_at   # timestamp used to bucket metrics; null = whole table
 
 vars:
   f2dq:save_test_history: true
   f2dq:store_table_samples: true
 ```
 
-**3. Turn it on** in `dbt_airflow_variables.yml`:
-
-```yaml
-DATA_QUALITY: 'True'
-```
-
-**4. Try it locally:**
+**3. Run it:**
 
 ```bash
 dbt run --select package:f2dq
 ```
 
-## ⚙️ Configuration
+Results land in the `f2dq` and `f2dq_internal` schemas. Start with `f2dq_metrics`, `f2dq_anomalies` and `f2dq_alerts`.
 
-Model keys — set under `+meta` (preferred on dbt 1.12+), `config.meta` or model config:
+### On fast2.dev
+
+Turn on **Data quality** for the project in the console (or set `DATA_QUALITY: 'True'` in `dbt_airflow_variables.yml`). The platform adds an `f2dq_quality_checks` task to the DAG after your models and shows the results in the Data Quality dashboard. CI and BI sync skip f2dq — quality runs only in orchestration. See [Turn on data quality](https://fast2.dev/docs/how-to/people/turn-on-data-quality).
+
+## Configuration
+
+Model keys — set under `+meta` (or `config.meta`):
 
 | Key | Purpose |
 |---|---|
@@ -96,14 +96,25 @@ Model keys — set under `+meta` (preferred on dbt 1.12+), `config.meta` or mode
 | `f2dq_time_filter` | Timestamp column used to bucket metrics (`null` = whole table) |
 | `f2dq_metrics_groups` / `f2dq_metrics` | Which metrics to compute |
 | `f2dq_columns` | Limit column-level metrics to these columns |
-| `f2dq_anomaly_detector` | Anomaly detection settings (e.g. z-score threshold) |
+| `f2dq_anomaly_detector` | Anomaly detection settings, e.g. the z-score threshold |
 | `f2dq_owners` | Owners notified about alerts |
 
-Vars use the `f2dq:<name>` namespace, e.g. `f2dq:save_test_history`, `f2dq:store_table_samples`.
+Project vars use the `f2dq:` namespace:
+
+| Var | Default | Purpose |
+|---|---|---|
+| `f2dq:save_test_history` | `false` | Store every dbt test result in `f2dq_test_history` |
+| `f2dq:store_table_samples` | `false` | Keep small samples of monitored tables |
+| `f2dq:anomaly_detection_look_back_days` | `30` | History used to score each metric |
+| `f2dq:anomaly_detector` | modified z-score, threshold `3` | Detector and threshold |
+| `f2dq:emit_global_metrics` | `true` | Also emit whole-table `global__<metric>` series |
+| `f2dq:retention_days` | `null` (keep all) | Prune history older than this many days |
+
+Default schemas are `f2dq` and `f2dq_internal`; override them under `models.f2dq`.
 
 ### Retention
 
-`f2dq:retention_days` (default `null` = keep everything; projects created by the fast2.dev console set `180`) bounds how much history the package keeps. After every `dbt run` or `dbt build` that builds f2dq models, an `on-run-end` hook deletes rows older than that many days from the accumulating tables:
+With `f2dq:retention_days` set, an `on-run-end` hook deletes rows older than that from the accumulating tables after every run that builds f2dq models:
 
 | Table | Age column |
 |---|---|
@@ -113,31 +124,21 @@ Vars use the `f2dq:<name>` namespace, e.g. `f2dq:save_test_history`, `f2dq:store
 | `f2dq_columns_over_time` | `detected_time` (the latest snapshot is always kept) |
 | `f2dq_test_history` | `run_at` |
 
-`f2dq_metrics`, `f2dq_anomalies` and `f2dq_alerts` are built from these tables, so they shrink with them; `f2dq_table_samples` is rebuilt on every run. Runs that don't build an f2dq model skip the hook. Set the var to `null` or `0` to keep history forever. Keep it at least as long as `f2dq:anomaly_detection_look_back_days`.
+`f2dq_metrics`, `f2dq_anomalies` and `f2dq_alerts` are built from these tables and shrink with them. Keep retention at least as long as `f2dq:anomaly_detection_look_back_days`. Projects created by the fast2.dev console use `180`.
 
-Default schemas are `f2dq` (public) and `f2dq_internal`; override under `models.f2dq`.
+### Exports
 
-## 📦 Artefacts
+`dbt run-operation` exports write JSON to `target/f2dq/` — `overview.json`, `monitored.json`, `alerts.json`, `tests_history.json`, `table_samples.json` — which the fast2.dev console reads.
 
-Exports are written to `target/f2dq/`: `overview.json`, `monitored.json`, `alerts.json`, `tests_history.json`, `table_samples.json`. The fast2.dev console reads them to build the dashboard.
+## Documentation
 
-## 🛠️ Development
+- [f2dq on fast2.dev](https://fast2.dev/docs/modules/data-quality) — concepts, dashboard and reference
+- [CHANGELOG](CHANGELOG.md)
 
-```bash
-git clone git@github.com:m7xlab/dbt-f2dq.git
-```
+## Contributing
 
-> The repository is self-hosted and can be slow to respond — give clone and `dbt deps` a moment.
+Bug reports, warehouse test results and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the local setup, running the integration tests and adding support for a new warehouse.
 
-For local work on the package, point a project at your checkout:
+## License
 
-```yaml
-packages:
-  - local: /path/to/dbt-f2dq
-```
-
-Integration tests live in `integration_tests/`. See [CHANGELOG.md](CHANGELOG.md) for release notes.
-
-## 🙏 Credits
-
-Licensed under the [Apache License 2.0](LICENSE). Upstream re_data attribution: see [NOTICE](NOTICE).
+[Apache License 2.0](LICENSE). f2dq started as a fork of an Apache-licensed project — see [NOTICE](NOTICE) for attribution.
