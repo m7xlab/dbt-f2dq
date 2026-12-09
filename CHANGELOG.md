@@ -1,6 +1,14 @@
 # Changelog
 
-## [Unreleased]
+## [v1.1.0] - 2026-12-09
+
+Install:
+
+```yaml
+packages:
+  - tarball: https://github.com/m7xlab/dbt-f2dq/archive/refs/tags/v1.1.0.tar.gz
+    name: f2dq
+```
 
 - Brand: f2dq logo, icon and social preview in the fast2.dev style (`assets/`).
 - Requires dbt-core 1.12.x (`require-dbt-version: >=1.12.0, <2.0.0`).
@@ -8,6 +16,7 @@
 - CI: yamllint, `dbt parse --warn-error` of the package and integration tests, and the Postgres suite on dbt-core 1.12.7 and the latest 1.12 patch.
 - Integration tests use dbt 1.12 test syntax (`data_tests:` with `arguments:`).
 - Docs: new README with a "Works with" warehouse table, CONTRIBUTING.md, bug report form.
+- Repository: CODEOWNERS, protected `main`, conventional PR titles, gitleaks secret scan, CodeQL for workflows and PR Agent reviews.
 
 ## [v1.0.0] - 2026-11-30 — first beta release
 
