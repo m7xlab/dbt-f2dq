@@ -1,6 +1,6 @@
 ---
 name: Documentation request
-about: Describe this issue template's purpose here.
+about: Something is missing, unclear or outdated in the docs
 title: "[DOCUMENTATION]"
 labels: documentation
 assignees: ''
@@ -9,4 +9,4 @@ assignees: ''
 
 **Tell us about the documentation you'd like us to add or update**
 
-**Is anything not clear or outdates in the current version of docs?**
+**Is anything not clear or outdated in the current version of docs?**
