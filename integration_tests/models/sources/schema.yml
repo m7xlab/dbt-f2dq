@@ -1,18 +1,16 @@
 version: 2
 
 sources:
-  - name:  "{{ var('source_schema', target.schema) }}"
+  - name: "{{ var('source_schema', target.schema) }}"
     tables:
       - name: f2dq_source_test_table
         columns:
           - name: number
-            tests:
+            data_tests:
               - not_null
               - unique
-          
+
           - name: description
-            tests:
+            data_tests:
               - not_null
               - unique
-          
-      

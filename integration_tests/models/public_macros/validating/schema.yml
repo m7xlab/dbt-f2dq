@@ -2,26 +2,31 @@ version: 2
 
 models:
   - name: validated_emails
-    tests:
+    data_tests:
       - dbt_utils.equality:
-          compare_model: ref('expected_validated_emails')
+          arguments:
+            compare_model: ref('expected_validated_emails')
 
   - name: validated_numbers
-    tests:
+    data_tests:
       - dbt_utils.equality:
-          compare_model: ref('expected_validated_numbers')
+          arguments:
+            compare_model: ref('expected_validated_numbers')
 
   - name: validated_date_and_time
-    tests:
+    data_tests:
       - dbt_utils.equality:
-          compare_model: ref('expected_validated_date_and_time')
+          arguments:
+            compare_model: ref('expected_validated_date_and_time')
 
   - name: validated_ips
-    tests:
+    data_tests:
       - dbt_utils.equality:
-          compare_model: ref('expected_validated_ips')
-  
+          arguments:
+            compare_model: ref('expected_validated_ips')
+
   - name: validated_uuids
-    tests:
+    data_tests:
       - dbt_utils.equality:
-          compare_model: ref('expected_validated_uuids')
+          arguments:
+            compare_model: ref('expected_validated_uuids')

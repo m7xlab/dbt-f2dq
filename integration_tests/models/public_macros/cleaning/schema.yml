@@ -2,6 +2,7 @@ version: 2
 
 models:
   - name: sanitized_user_data
-    tests:
+    data_tests:
       - dbt_utils.equality:
-          compare_model: ref('expected_sample_user_data')
+          arguments:
+            compare_model: ref('expected_sample_user_data')
