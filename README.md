@@ -44,11 +44,11 @@ f2dq is the data quality engine of the [fast2.dev Data Development Platform](htt
 | **Snowflake** | 🟡 Adapter macros included — not yet covered by CI |
 | **Amazon Redshift** | 🟡 Adapter macros included — not yet covered by CI |
 | **DuckDB** | ✅ Supported — full integration suite in CI on DuckDB 1.5 and 2.0 |
-| **MotherDuck** | 🟡 Same macros as DuckDB — CI job ready, runs once a MotherDuck token is configured |
+| **MotherDuck** | ✅ Supported — full integration suite in CI against a real MotherDuck account |
 
 Requires **dbt-core 1.12.x** and `dbt-labs/dbt_utils` 1.4.1 or newer (pulled in automatically).
 
-Using f2dq on Snowflake, Redshift or MotherDuck? Tell us how it went in an [issue](https://github.com/m7xlab/dbt-f2dq/issues) — reports from real warehouses are how these move to ✅.
+Using f2dq on Snowflake or Redshift? Tell us how it went in an [issue](https://github.com/m7xlab/dbt-f2dq/issues) — reports from real warehouses are how these move to ✅.
 
 ## Quick start
 
@@ -56,7 +56,7 @@ Using f2dq on Snowflake, Redshift or MotherDuck? Tell us how it went in an [issu
 
 ```yaml
 packages:
-  - tarball: https://github.com/m7xlab/dbt-f2dq/archive/refs/tags/v1.1.0.tar.gz
+  - tarball: https://github.com/m7xlab/dbt-f2dq/archive/refs/tags/v1.2.0.tar.gz
     name: f2dq
 ```
 

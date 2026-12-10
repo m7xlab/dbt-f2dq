@@ -1,9 +1,17 @@
 # Changelog
 
-## [Unreleased]
+## [v1.2.0] - 2026-12-10
+
+Install:
+
+```yaml
+packages:
+  - tarball: https://github.com/m7xlab/dbt-f2dq/archive/refs/tags/v1.2.0.tar.gz
+    name: f2dq
+```
 
 - DuckDB support: column discovery from `information_schema`, DuckDB types, `quantile_cont` percentiles, `strftime`/`printf` formatting, global `regexp_replace`, `regexp_matches` for validation and a Unicode-aware replacement for `initcap`. Covered in CI on DuckDB 1.5.5 and 2.0.1.
-- MotherDuck: uses the DuckDB macros; `f2dq_motherduck` profile and a CI job that runs when a `MOTHERDUCK_TOKEN` secret is set.
+- MotherDuck: uses the DuckDB macros; `f2dq_motherduck` profile and a CI job that runs the full suite against MotherDuck in a database created and dropped per run.
 - Table samples skip tables with no text or numeric columns instead of failing with an empty `select`.
 - BigQuery: `format_timestamp` used `%I` (12-hour clock) where minutes were meant; exported alert timestamps now read `HH:MM:SS`.
 
