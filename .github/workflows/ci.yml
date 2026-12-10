@@ -15,6 +15,7 @@ concurrency:
 
 env:
   DBT_POSTGRES: "dbt-postgres~=1.11.0"
+  DBT_DUCKDB: "dbt-duckdb~=1.11.1"
 
 jobs:
   lint:
@@ -95,3 +96,69 @@ jobs:
       - name: Run tests
         working-directory: integration_tests/python_tests
         run: pytest --db postgres --source_schema dq
+
+  test-duckdb:
+    name: Integration tests (DuckDB ${{ matrix.duckdb }}, dbt-core ${{ matrix.dbt }})
+    needs: [lint, parse]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dbt: ["==1.12.7", "~=1.12.0"]
+        duckdb: ["1.5.5", "2.0.1"]
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install dbt
+        run: pip install "dbt-core${{ matrix.dbt }}" "$DBT_DUCKDB" "duckdb==${{ matrix.duckdb }}" -r integration_tests/requirements.txt
+      - name: Install packages
+        working-directory: integration_tests
+        run: dbt deps
+      - name: Run tests
+        working-directory: integration_tests/python_tests
+        run: pytest --db duckdb --source_schema dq
+
+  test-motherduck:
+    name: Integration tests (MotherDuck)
+    needs: [test-duckdb]
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}
+      MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
+      MOTHERDUCK_DATABASE: f2dq_ci_${{ github.run_id }}_${{ github.run_attempt }}
+    steps:
+      - name: Check token
+        id: token
+        run: |
+          if [ -n "$MOTHERDUCK_TOKEN" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "MOTHERDUCK_TOKEN is not set, skipping"; fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.token.outputs.present == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.token.outputs.present == 'true'
+        with:
+          python-version: "3.12"
+      - name: Install dbt
+        if: steps.token.outputs.present == 'true'
+        run: pip install "dbt-core==1.12.7" "dbt-duckdb[md]~=1.11.1" -r integration_tests/requirements.txt
+      - name: Create database
+        if: steps.token.outputs.present == 'true'
+        run: python -c 'import duckdb, os; duckdb.connect("md:").execute("create database " + os.environ["MOTHERDUCK_DATABASE"])'
+      - name: Install packages
+        if: steps.token.outputs.present == 'true'
+        working-directory: integration_tests
+        run: dbt deps
+      - name: Run tests
+        if: steps.token.outputs.present == 'true'
+        working-directory: integration_tests/python_tests
+        run: pytest --db motherduck --source_schema dq
+      - name: Drop database
+        if: always() && steps.token.outputs.present == 'true'
+        run: python -c 'import duckdb, os; duckdb.connect("md:").execute("drop database if exists " + os.environ["MOTHERDUCK_DATABASE"] + " cascade")'

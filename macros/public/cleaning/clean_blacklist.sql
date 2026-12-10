@@ -22,6 +22,10 @@
     regexp_replace( {{ column_name }}, '{{ pattern_string }}', '{{ replacement }}', 'g')
 {%- endmacro -%}
 
+{%- macro duckdb__clean_blacklist(column_name, pattern_string, replacement) -%}
+    {{ f2dq.postgres__clean_blacklist(column_name, pattern_string, replacement) }}
+{%- endmacro -%}
+
 {%- macro redshift__clean_blacklist(column_name, pattern_string, replacement) -%}
     regexp_replace( {{ column_name }}, '{{ pattern_string }}', '{{ replacement }}')
 {%- endmacro -%}

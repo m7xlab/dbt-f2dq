@@ -43,11 +43,12 @@ f2dq is the data quality engine of the [fast2.dev Data Development Platform](htt
 | **Google BigQuery** | ✅ Supported — runs in production on the fast2.dev platform |
 | **Snowflake** | 🟡 Adapter macros included — not yet covered by CI |
 | **Amazon Redshift** | 🟡 Adapter macros included — not yet covered by CI |
-| **DuckDB / MotherDuck** | 🔜 Planned for the next release |
+| **DuckDB** | ✅ Supported — full integration suite in CI on DuckDB 1.5 and 2.0 |
+| **MotherDuck** | 🟡 Same macros as DuckDB — CI job ready, runs once a MotherDuck token is configured |
 
 Requires **dbt-core 1.12.x** and `dbt-labs/dbt_utils` 1.4.1 or newer (pulled in automatically).
 
-Using f2dq on Snowflake or Redshift? Tell us how it went in an [issue](https://github.com/m7xlab/dbt-f2dq/issues) — reports from real warehouses are how these move to ✅.
+Using f2dq on Snowflake, Redshift or MotherDuck? Tell us how it went in an [issue](https://github.com/m7xlab/dbt-f2dq/issues) — reports from real warehouses are how these move to ✅.
 
 ## Quick start
 
@@ -81,6 +82,28 @@ dbt run --select package:f2dq
 ```
 
 Results land in the `f2dq` and `f2dq_internal` schemas. Start with `f2dq_metrics`, `f2dq_anomalies` and `f2dq_alerts`.
+
+### On DuckDB and MotherDuck
+
+f2dq works with [dbt-duckdb](https://github.com/duckdb/dbt-duckdb) 1.11.1 or newer. A local DuckDB file needs nothing else:
+
+```yaml
+my_project:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: warehouse.duckdb
+      schema: analytics
+```
+
+For MotherDuck, install `dbt-duckdb[md]`, point `path` at your MotherDuck database and keep the token in the `MOTHERDUCK_TOKEN` environment variable:
+
+```yaml
+      path: "md:my_database"
+```
+
+f2dq monitors the tables in the database the profile points at.
 
 ### On fast2.dev
 

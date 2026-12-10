@@ -3,6 +3,7 @@
 /dbt_modules/
 /dbt_packages/
 /logs/
+/package-lock.yml
 
 # Local / secrets
 .user.yml
@@ -21,3 +22,7 @@ venv/
 .idea/
 .vscode/
 .DS_Store
+
+# DuckDB test databases
+*.duckdb
+*.duckdb.wal

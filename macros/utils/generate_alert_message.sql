@@ -26,6 +26,10 @@
     format('%.2f', {{ val }})
 {% endmacro %}
 
+{% macro duckdb__to_2dp(val) %}
+    printf('%.2f', {{ val }})
+{% endmacro %}
+
 {% macro seconds_to_hours(val) %}
     cast({{ val }} as {{ numeric_type() }}) / 3600
 {% endmacro %}

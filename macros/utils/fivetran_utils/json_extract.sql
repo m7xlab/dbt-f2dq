@@ -38,3 +38,9 @@
   {{string}}::json->>{{"'" ~ string_path ~ "'" }}
 
 {% endmacro %}
+
+{% macro duckdb__json_extract(string, string_path) %}
+
+  {{ f2dq.postgres__json_extract(string, string_path) }}
+
+{% endmacro %}

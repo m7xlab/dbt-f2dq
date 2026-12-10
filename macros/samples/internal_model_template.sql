@@ -29,17 +29,19 @@
                 {% endif %}
             {% endfor %}
 
-            {% set samples_query %}
-                select {{ print_list(columns_to_sample)}} from {{ model.table_name }}
-                {{ order_by_if_time_filter(model.time_filter) }}
-                limit 10
-            {% endset %}
+            {% if columns_to_sample %}
+                {% set samples_query %}
+                    select {{ print_list(columns_to_sample)}} from {{ model.table_name }}
+                    {{ order_by_if_time_filter(model.time_filter) }}
+                    limit 10
+                {% endset %}
 
-            {% set samples = f2dq.agate_to_list(run_query(samples_query)) %}
-            {% do samples_list.append({
-                'table_name': model.model_name,
-                'sample_data': samples,
-            }) %}
+                {% set samples = f2dq.agate_to_list(run_query(samples_query)) %}
+                {% do samples_list.append({
+                    'table_name': model.model_name,
+                    'sample_data': samples,
+                }) %}
+            {% endif %}
 
         {% endfor %}
         {% do f2dq.insert_list_to_table(

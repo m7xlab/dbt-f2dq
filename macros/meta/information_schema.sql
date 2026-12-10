@@ -30,3 +30,18 @@
     where
         table_schema = '{{ table_schema }}'
 {% endmacro %}
+
+{% macro duckdb__get_monitored_columns(table_schema, db_name) %}
+    select
+        table_name,
+        table_schema,
+        table_catalog,
+        column_name,
+        data_type,
+        is_nullable
+    from
+        information_schema.columns
+    where
+        table_schema = '{{ table_schema }}'
+        and table_catalog = '{{ db_name }}'
+{% endmacro %}
