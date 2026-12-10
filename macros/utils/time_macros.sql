@@ -75,7 +75,11 @@
 {% endmacro %}
 
 {% macro bigquery__format_timestamp(column_name) %}
-    FORMAT_TIMESTAMP('%Y-%m-%d %H:%I:%S', {{column_name}})
+    FORMAT_TIMESTAMP('%Y-%m-%d %H:%M:%S', {{column_name}})
+{% endmacro %}
+
+{% macro duckdb__format_timestamp(column_name) %}
+    strftime({{column_name}}, '%Y-%m-%d %H:%M:%S')
 {% endmacro %}
 
 /*

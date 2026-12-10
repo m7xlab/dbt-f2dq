@@ -100,3 +100,45 @@
 
     {% endif %}
 {% endmacro %}
+
+
+{% macro duckdb__get_column_type(column) %}
+    {% set data_type = column.data_type | upper | trim %}
+    {% set base_type = data_type.split('(')[0] | trim %}
+
+    {% if base_type in [
+        'VARCHAR',
+        'CHAR',
+        'BPCHAR',
+        'TEXT',
+        'STRING'
+    ] %}
+        {{ return('text') }}
+
+    {% elif base_type in [
+            'TINYINT',
+            'SMALLINT',
+            'INTEGER',
+            'BIGINT',
+            'HUGEINT',
+            'UTINYINT',
+            'USMALLINT',
+            'UINTEGER',
+            'UBIGINT',
+            'UHUGEINT',
+            'DECIMAL',
+            'NUMERIC',
+            'REAL',
+            'FLOAT',
+            'DOUBLE'
+    ] %}
+        {{ return('numeric') }}
+
+    {% elif base_type in [ 'BOOLEAN', 'BOOL' ] %}
+        {{ return('boolean') }}
+
+    {% else %}
+        {{ return('unknown') }}
+
+    {% endif %}
+{% endmacro %}

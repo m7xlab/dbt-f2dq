@@ -13,3 +13,7 @@
 {% macro snowflake__regex_match_expression(column_name, pattern) %}
     regexp_like({{column_name | upper}}, '{{pattern}}')
 {% endmacro %}
+
+{% macro duckdb__regex_match_expression(column_name, pattern) %}
+    regexp_matches({{column_name}}, '{{pattern}}')
+{% endmacro %}

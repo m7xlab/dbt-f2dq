@@ -1,13 +1,14 @@
 PG_CONTAINER = f2dq-test-postgres
 export DBT_PROFILES_DIR = $(CURDIR)
 
-.PHONY: help lint parse test ci
+.PHONY: help lint parse test test-duckdb ci
 
 help:
-	@echo "make lint    YAML lint"
-	@echo "make parse   dbt parse of the package and integration tests (warnings as errors)"
-	@echo "make test    integration tests on a throwaway Postgres container"
-	@echo "make ci      all of the above"
+	@echo "make lint         YAML lint"
+	@echo "make parse        dbt parse of the package and integration tests (warnings as errors)"
+	@echo "make test         integration tests on a throwaway Postgres container"
+	@echo "make test-duckdb  integration tests on a local DuckDB file (needs dbt-duckdb)"
+	@echo "make ci           all of the above"
 
 lint:
 	yamllint -s .
@@ -23,4 +24,8 @@ test:
 	cd integration_tests && dbt deps && cd python_tests && pytest --db postgres --source_schema dq; \
 	status=$$?; docker rm -f $(PG_CONTAINER) >/dev/null; exit $$status
 
-ci: lint parse test
+test-duckdb:
+	rm -f $(CURDIR)/integration_tests/f2dq.duckdb
+	cd integration_tests && dbt deps && cd python_tests && F2DQ_DUCKDB_PATH=$(CURDIR)/integration_tests/f2dq.duckdb pytest --db duckdb --source_schema dq
+
+ci: lint parse test test-duckdb

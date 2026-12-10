@@ -29,19 +29,22 @@ packages:
 
 ## Checks
 
-CI runs three jobs on every pull request; run them locally before you push.
+CI runs these jobs on every pull request; run them locally before you push.
 
 | Check | Command |
 |---|---|
 | YAML lint | `make lint` |
 | `dbt parse` of the package and the integration tests, warnings as errors | `make parse` |
 | Integration tests on Postgres | `make test` |
+| Integration tests on DuckDB | `make test-duckdb` |
 
 `make test` starts a throwaway `postgres:17` container on port 5432 and removes it afterwards. The integration tests live in `integration_tests/` — a dbt project that installs this package, seeds data, runs f2dq and compares the results with expected seeds through `pytest`.
 
+`make test-duckdb` needs `dbt-duckdb` installed (`pip install "dbt-duckdb~=1.11.1"`) and writes a throwaway `integration_tests/f2dq.duckdb`. A MotherDuck job also runs in CI when the repository has a `MOTHERDUCK_TOKEN` secret; it creates a database per run and drops it afterwards.
+
 ## Adding or fixing a warehouse
 
-Warehouse-specific SQL goes through `adapter.dispatch`. A macro has a `default__` implementation and per-warehouse overrides such as `bigquery__`, `snowflake__` or `redshift__`:
+Warehouse-specific SQL goes through `adapter.dispatch`. A macro has a `default__` implementation and per-warehouse overrides such as `bigquery__`, `snowflake__`, `redshift__` or `duckdb__`:
 
 ```sql
 {% macro my_helper(x) %}

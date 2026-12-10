@@ -58,3 +58,19 @@ f2dq_bigquery:
       timeout_seconds: 300
       priority: interactive
       retries: 1
+f2dq_duckdb:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('F2DQ_DUCKDB_PATH', 'f2dq.duckdb') }}"
+      schema: dq
+      threads: 4
+f2dq_motherduck:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "md:{{ env_var('MOTHERDUCK_DATABASE') }}"
+      schema: dq
+      threads: 4
